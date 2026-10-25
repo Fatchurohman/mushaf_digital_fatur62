@@ -509,7 +509,6 @@ function loadHijriCalendar(apiData = null) {
     hMonthName = HIJRI_MONTH_NAMES_ID[monthNum - 1] || rawHijri.month?.en || "Hijriah";
     hYear = parseInt(rawHijri.year, 10);
 
-    // Pergantian hari saat waktu Maghrib telah tiba
     if (isAfterMaghrib) {
       hDay += 1;
       if (hDay > 30) {
@@ -520,7 +519,6 @@ function loadHijriCalendar(apiData = null) {
       }
     }
   } else {
-    // Fallback hisab akurat Ummul Qura
     const targetDate = new Date();
     if (isAfterMaghrib) {
       targetDate.setDate(targetDate.getDate() + 1);
@@ -562,14 +560,13 @@ function loadHijriCalendar(apiData = null) {
     masehiDisplay.textContent = `${masehiStr}${maghribInfo}`;
   }
 
-  // Hitung jadwal puasa sunnah terdekat
   if (fastingList) {
     const fastingItems = [];
 
     for (let i = 0; i < 7; i++) {
       const checkDate = new Date();
       checkDate.setDate(now.getDate() + i);
-      const dayNum = checkDate.getDay(); // 1 = Senin, 4 = Kamis
+      const dayNum = checkDate.getDay();
       const dateName = checkDate.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' });
 
       if (dayNum === 1) {
@@ -1132,12 +1129,9 @@ function scrollToTargetVerse(targetVerse, attempts = 0) {
 
 function renderSurahContent(surah) {
   const number = surah?.nomor ?? 1;
-  const nameArabic = surah?.nama ?? '';
-  const nameLatin = surah?.namaLatin ?? '';
   const totalVerses = surah?.jumlahAyat ?? 0;
   const placeRaw = (surah?.tempatTurun ?? '').toLowerCase().trim();
   const place = (placeRaw === 'makkah' || placeRaw === 'mekah') ? 'Makkiyah' : 'Madaniyah';
-  const meaning = surah?.arti ?? '';
   const verses = surah?.ayat ?? [];
 
   const mappingInfo = getSurahMappingInfo(surah);
@@ -1152,8 +1146,6 @@ function renderSurahContent(surah) {
         <span class="mapping-tag">Surah ke-${number}</span>
         <span class="mapping-place">${place} • ${totalVerses} Ayat</span>
       </div>
-      <h2 class="arabic-title surah-clickable" onclick="document.getElementById('current-surah-title').click()" title="Klik untuk cari nomor ayat">${nameArabic}</h2>
-      <p class="surah-meta surah-clickable" onclick="document.getElementById('current-surah-title').click()" title="Klik untuk cari nomor ayat">${nameLatin} (${meaning}) 🔍</p>
 
       <div class="mapping-theme-box">
         <div class="mapping-theme-title">Peta Kandungan (Mapping Tematik)</div>
@@ -1179,6 +1171,7 @@ function renderSurahContent(surah) {
   verses.forEach(v => {
     const vNum = v?.nomorAyat ?? '';
     const audioUrl = v?.audio?.[selectedQoriKey] || v?.audio?.['05'] || v?.audio?.['01'] || '';
+    const nameLatin = surah?.namaLatin ?? 'Surah';
 
     html += `
       <div class="verse-card" id="verse-${vNum}">
