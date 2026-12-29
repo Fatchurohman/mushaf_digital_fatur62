@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Fatur Mushaf Digital dengan Peta Kandungan Tematik, Audio Murottal, Jadwal Salat Kemenag, Kompas Kiblat, dan Catatan Tadabbur.">
+  <meta name="theme-color" content="#f7f3ea">
+  <title>FATUR MUSHAF DIGITAL — Mapping Tematik</title>
+  <link rel="stylesheet" href="style.css?v=31.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header Ramping Auto-Hide -->
+  <header class="app-header" id="app-header">
+    <div class="header-brand">
+      <div class="brand-top">
+        <h1 class="app-title">MUSHAF DIGITAL</h1>
+        <button id="current-surah-title" type="button" class="surah-pill" title="Klik untuk lompat ke nomor ayat">
+          Al-Fatihah <span>🔍</span>
+        </button>
+      </div>
+      <div class="brand-meta">
+        <span class="dev-pill">
+          <span class="pulse-dot"></span>
+          <span class="dev-tag">dev:</span> <strong>fatur62</strong>
+        </span>
+        <span class="visitor-pill" title="Total Kunjungan">
+          👁️ <span id="visitor-count">...</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="header-tools">
+      <button id="btn-theme-toggle" type="button" class="icon-btn" title="Ganti Tema Siang / Malam" aria-label="Ganti Tema">🌙</button>
+      <button id="btn-open-settings" type="button" class="icon-btn" title="Pengaturan Baca & Qori" aria-label="Pengaturan">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Konten Utama Ayat -->
+  <main id="quran-container" class="quran-container">
+    <div class="state-box">Memuat ayat suci...</div>
+  </main>
+
+  <!-- Navigasi Bawah Modern -->
+  <nav class="bottom-nav" aria-label="Menu Utama">
+    <button id="btn-pilih-surah" type="button" class="nav-item">
+      <span class="nav-icon">📖</span>
+      <span class="nav-label">Surah / Juz</span>
+    </button>
+    <button id="btn-open-muslim-tools" type="button" class="nav-item">
+      <span class="nav-icon">🕌</span>
+      <span class="nav-label">Fitur Muslim</span>
+    </button>
+    <button id="btn-last-read" type="button" class="nav-item">
+      <span class="nav-icon">🔖</span>
+      <span class="nav-label">Lanjut Baca</span>
+    </button>
+    <button id="btn-open-notes" type="button" class="nav-item">
+      <span class="nav-icon">📝</span>
+      <span class="nav-label">Catatan</span>
+    </button>
+  </nav>
+
+  <!-- MODAL PENGATURAN BACA & AUDIO -->
+  <div id="modal-settings" class="modal-overlay hidden">
+    <div class="modal-card modal-compact">
+      <div class="modal-header">
+        <h3>⚙️ Pengaturan Baca & Audio</h3>
+        <button id="btn-close-settings" type="button" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="setting-group">
+          <label for="select-qori">Suara Qari (Murottal)</label>
+          <select id="select-qori" class="form-control">
+            <option value="05">Mishary Rashid Al-Afasy</option>
+            <option value="03">Abdurrahman As-Sudais</option>
+            <option value="02">Abdul Muhsin Al-Qasim</option>
+            <option value="04">Ibrahim Al-Dossari</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label for="select-arabic-font">Gaya Huruf Arab</label>
+          <select id="select-arabic-font" class="form-control">
+            <option value="'Scheherazade New', serif">Scheherazade New</option>
+            <option value="'Amiri', serif">Amiri</option>
+            <option value="'Noto Naskh Arabic', serif">Noto Naskh Arabic</option>
+            <option value="'Lateef', serif">Lateef</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <span>Ukuran Huruf Arab</span>
+          <div class="stepper">
+            <button id="btn-font-decrease" type="button" class="step-btn" title="Kecilkan Font">A-</button>
+            <span id="font-size-display" class="step-val">30px</span>
+            <button id="btn-font-increase" type="button" class="step-btn" title="Besarkan Font">A+</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span>Terjemahan Bahasa Indonesia</span>
+          <button id="btn-toggle-translation" type="button" class="btn-soft">
+            <span id="label-toggle-translation">Sembunyikan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FITUR MUSLIM -->
+  <div id="modal-muslim-tools" class="modal-overlay hidden">
+    <div class="modal-card modal-tall">
+      <div class="modal-header">
+        <h3>🕌 Layanan & Fitur Muslim</h3>
+        <button id="btn-close-muslim-tools" type="button" class="btn-close">&times;</button>
+      </div>
+
+      <div class="tabs-bar">
+        <button type="button" class="chip-tab muslim-tab active" data-tab="jadwal">🕒 Waktu Salat</button>
+        <button type="button" class="chip-tab muslim-tab" data-tab="kiblat">🧭 Kiblat</button>
+        <button type="button" class="chip-tab muslim-tab" data-tab="doa">🤲 Doa & Wirid</button>
+        <button type="button" class="chip-tab muslim-tab" data-tab="kalender">📅 Kalender</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Panel 1: Jadwal Salat -->
+        <section id="panel-jadwal" class="muslim-panel active">
+          <div class="location-bar">
+            <div>
+              <div id="prayer-city-label" class="loc-title">Mendeteksi Lokasi...</div>
+              <div id="prayer-date-label" class="loc-sub">-</div>
+            </div>
+            <button id="btn-refresh-location" type="button" class="btn-soft">📍 Perbarui</button>
+          </div>
+
+          <div id="prayer-countdown-note" class="countdown-pill">Menghitung waktu salat berikutnya...</div>
+
+          <div class="prayer-grid" id="prayer-times-grid">
+            <div class="prayer-slot" data-prayer="Imsak"><span class="prayer-name">Imsak</span><span class="prayer-time" id="time-imsak">--:--</span></div>
+            <div class="prayer-slot" data-prayer="Fajr"><span class="prayer-name">Subuh</span><span class="prayer-time" id="time-subuh">--:--</span></div>
+            <div class="prayer-slot" data-prayer="Sunrise"><span class="prayer-name">Terbit</span><span class="prayer-time" id="time-sunrise">--:--</span></div>
+            <div class="prayer-slot" data-prayer="Dhuhr"><span class="prayer-name">Dzuhur</span><span class="prayer-time" id="time-dzuhur">--:--</span></div>
+            <div class="prayer-slot" data-prayer="Asr"><span class="prayer-name">Ashar</span><span class="prayer-time" id="time-ashar">--:--</span></div>
+            <div class="prayer-slot" data-prayer="Maghrib"><span class="prayer-name">Maghrib</span><span class="prayer-time" id="time-maghrib">--:--</span></div>
+            <div class="prayer-slot" data-prayer="Isha"><span class="prayer-name">Isya</span><span class="prayer-time" id="time-isya">--:--</span></div>
+          </div>
+        </section>
+
+        <!-- Panel 2: Kompas Kiblat -->
+        <section id="panel-kiblat" class="muslim-panel">
+          <div class="compass-section">
+            <p class="helper-text">Pegang HP mendatar, lalu putar badan hingga ikon Ka'bah sejajar dengan panah atas.</p>
+            <div class="compass-stage">
+              <div class="compass-target-marker" aria-hidden="true">▼</div>
+              <div class="compass-dial" id="compass-dial">
+                <span class="dir dir-n">U</span>
+                <span class="dir dir-e">T</span>
+                <span class="dir dir-s">S</span>
+                <span class="dir dir-w">B</span>
+                <div class="qibla-arm" id="qibla-arm">
+                  <span class="kaaba-pointer" title="Arah Ka'bah">🕋</span>
+                </div>
+                <div class="compass-center-dot"></div>
+              </div>
+            </div>
+            <div id="qibla-angle-text" class="qibla-degree">Sudut Kiblat: ~295°</div>
+            <div id="compass-status-text" class="helper-text">Menunggu sensor orientasi perangkat...</div>
+            <button id="btn-request-compass" type="button" class="btn-primary hidden">Aktifkan Sensor Kompas</button>
+          </div>
+        </section>
+
+        <!-- Panel 3: Doa & Wirid -->
+        <section id="panel-doa" class="muslim-panel">
+          <div class="sub-filter-row">
+            <button type="button" class="doa-filter-btn active" data-category="wirid">Wirid Ba'da Salat</button>
+            <button type="button" class="doa-filter-btn" data-category="harian">Doa Pilihan</button>
+          </div>
+          <div id="doa-list-container" class="doa-list"></div>
+        </section>
+
+        <!-- Panel 4: Kalender Hijriah -->
+        <section id="panel-kalender" class="muslim-panel">
+          <div class="hijri-hero">
+            <span class="hijri-kicker">Kalender Hijriah</span>
+            <h2 id="hijri-current-display">-</h2>
+            <p id="masehi-current-display">-</p>
+          </div>
+          <h4 class="section-heading">Jadwal Puasa Sunnah Terdekat</h4>
+          <div id="fasting-reminders-list" class="fasting-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LOMPAT KE AYAT -->
+  <div id="modal-search-verse" class="modal-overlay hidden">
+    <div class="modal-card modal-compact">
+      <div class="modal-header">
+        <h3 id="search-verse-title">Lompat ke Ayat</h3>
+        <button id="btn-close-search-verse" type="button" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body jump-body">
+        <p id="search-verse-desc" class="helper-text">Masukkan nomor ayat (1 - 7):</p>
+        <div class="jump-row">
+          <input type="number" id="input-target-verse" min="1" inputmode="numeric" class="form-control jump-input" placeholder="No.">
+          <button id="btn-submit-search-verse" type="button" class="btn-primary">Lompat</button>
+        </div>
+        <p id="search-verse-error" class="error-text hidden">Nomor ayat tidak valid.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DAFTAR SURAH & JUZ -->
+  <div id="modal-surah" class="modal-overlay hidden">
+    <div class="modal-card modal-tall">
+      <div class="modal-header">
+        <h3>📖 Daftar Surah & Navigasi Juz</h3>
+        <button id="btn-close-modal" type="button" class="btn-close">&times;</button>
+      </div>
+
+      <div class="tabs-bar">
+        <button type="button" class="chip-tab surah-tab active" data-filter="all">Semua</button>
+        <button type="button" class="chip-tab surah-tab" data-filter="juz">Juz (1–30)</button>
+        <button type="button" class="chip-tab surah-tab" data-filter="makkiyah">Makkiyah</button>
+        <button type="button" class="chip-tab surah-tab" data-filter="madaniyah">Madaniyah</button>
+        <button type="button" class="chip-tab surah-tab" data-filter="juz30">Juz 'Amma</button>
+      </div>
+
+      <div class="search-wrap">
+        <input type="search" id="input-search-surah" class="form-control" placeholder="Cari nama surah, nomor, atau juz..." autocomplete="off">
+      </div>
+
+      <div id="surah-list-container" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DESKRIPSI MAPPING -->
+  <div id="modal-deskripsi-mapping" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-mapping-title">Peta Kandungan</h3>
+        <button id="btn-close-modal-mapping" type="button" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-mapping-content" class="mapping-full-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CATATAN DIGITAL -->
+  <div id="modal-notes" class="modal-overlay hidden">
+    <div class="modal-card modal-notes-card">
+      <div class="modal-header">
+        <div>
+          <h3>📝 Catatan Tadabbur</h3>
+          <span class="modal-sub">Ketik teks atau tulis tangan langsung</span>
+        </div>
+        <button id="btn-close-notes" type="button" class="btn-close">&times;</button>
+      </div>
+
+      <div class="notes-toolbar">
+        <div class="toolbar-group">
+          <button id="tool-type" type="button" class="tool-btn active">🔤 Ketik</button>
+          <button id="tool-pen" type="button" class="tool-btn">✏️ Tulis</button>
+          <button id="tool-eraser" type="button" class="tool-btn">🧹 Hapus</button>
+        </div>
+        <div class="toolbar-group">
+          <input type="color" id="note-color" value="#1e293b" title="Warna Tinta" class="color-picker">
+          <button id="tool-clear" type="button" class="tool-btn danger">🗑️ Hapus Semua</button>
+          <button id="tool-print" type="button" class="tool-btn accent">🖨️ Cetak / PDF</button>
+        </div>
+      </div>
+
+      <div class="notes-paper-wrapper" id="print-area">
+        <div class="notes-paper">
+          <textarea id="notes-textarea" placeholder="Tuliskan catatan kajian, faedah ayat, atau renungan di sini..." autocomplete="off"></textarea>
+          <canvas id="notes-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NOTIFIKASI -->
+  <div id="modal-alert-bookmark" class="modal-overlay hidden">
+    <div class="modal-card modal-alert-card">
+      <div class="alert-icon">🔖</div>
+      <h3 id="modal-alert-title" class="alert-title">FATUR MUSHAF DIGITAL</h3>
+      <p id="modal-alert-message" class="alert-message"></p>
+      <button id="btn-alert-ok" type="button" class="btn-primary">Oke</button>
+    </div>
+  </div>
+
+  <script src="./app.js?v=31.0"></script>
+</body>
+</html>
